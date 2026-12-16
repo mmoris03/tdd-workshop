@@ -7,7 +7,13 @@ import org.kata.store.repository.UserRepository;
 
 import java.math.BigDecimal;
 
+/**
+ * Registro de pedidos: crea pedidos para usuarios existentes y los hace avanzar por sus estados.
+ */
 public class OrderService {
+
+    private static final String USER_NOT_FOUND_MESSAGE = "User with id %d does not exist";
+    private static final String ORDER_NOT_FOUND_MESSAGE = "Order with id %d does not exist";
 
     private final UserRepository userRepository;
     private final OrderRepository orderRepository;
@@ -18,27 +24,34 @@ public class OrderService {
     }
 
     public Order createOrder(long orderId, long userId, BigDecimal price) {
-        if (!userRepository.existsById(userId)) {
-            throw new UserNotFoundException("User with id " + userId + " does not exist");
-        }
+        ensureUserExists(userId);
         Order order = new Order(orderId, userId, price);
         orderRepository.save(order);
         return order;
     }
 
     public Order advanceOrder(long orderId) {
-        Order order = orderRepository.findById(orderId)
-                .orElseThrow(() -> new OrderNotFoundException("Order with id " + orderId + " does not exist"));
+        Order order = findOrder(orderId);
         order.advance();
         orderRepository.save(order);
         return order;
     }
 
     public Order changeOrderStatus(long orderId, OrderStatus newStatus) {
-        Order order = orderRepository.findById(orderId)
-                .orElseThrow(() -> new OrderNotFoundException("Order with id " + orderId + " does not exist"));
+        Order order = findOrder(orderId);
         order.changeStatusTo(newStatus);
         orderRepository.save(order);
         return order;
+    }
+
+    private void ensureUserExists(long userId) {
+        if (!userRepository.existsById(userId)) {
+            throw new UserNotFoundException(USER_NOT_FOUND_MESSAGE.formatted(userId));
+        }
+    }
+
+    private Order findOrder(long orderId) {
+        return orderRepository.findById(orderId)
+                .orElseThrow(() -> new OrderNotFoundException(ORDER_NOT_FOUND_MESSAGE.formatted(orderId)));
     }
 }
