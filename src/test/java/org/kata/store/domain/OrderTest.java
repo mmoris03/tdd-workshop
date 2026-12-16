@@ -1,20 +1,23 @@
 package org.kata.store.domain;
 
-/*
- * TODO: Tests unitarios de Order y de su flujo de estados.
- *
- * Empieza aquí: es la parte sin dependencias, la más fácil para arrancar el ciclo Red -> Green -> Refactor.
- *
- * Ideas de tests (uno por comportamiento, de uno en uno):
- *   - shouldStartInDraftStatus
- *   - shouldMoveFromDraftToProcessed
- *   - shouldNotSkipFromDraftToDispatched
- *   - shouldNotChangeStatusWhenDelivered
- *   - shouldRejectPriceLowerOrEqualThanZero  (prueba con @ParameterizedTest y @ValueSource)
- *
- * Recuerda:
- *   - Patrón AAA: // Arrange, // Act, // Assert.
- *   - Haz un commit en rojo, otro en verde y otro tras refactorizar.
- */
+import org.junit.jupiter.api.Test;
+
+import java.math.BigDecimal;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
 class OrderTest {
+
+    private static final long ORDER_ID = 10L;
+    private static final long USER_ID = 1L;
+    private static final BigDecimal PRICE = new BigDecimal("49.99");
+
+    @Test
+    void shouldStartInDraftStatus() {
+        // Act
+        Order order = new Order(ORDER_ID, USER_ID, PRICE);
+
+        // Assert
+        assertEquals(OrderStatus.DRAFT, order.status());
+    }
 }
