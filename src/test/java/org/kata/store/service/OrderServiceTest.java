@@ -3,6 +3,8 @@ package org.kata.store.service;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.kata.store.domain.Order;
+import org.kata.store.domain.OrderStatus;
 import org.kata.store.repository.OrderRepository;
 import org.kata.store.repository.UserRepository;
 import org.mockito.Mock;
@@ -10,8 +12,10 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.math.BigDecimal;
 
+import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 class OrderServiceTest {
@@ -41,5 +45,22 @@ class OrderServiceTest {
 
         // Assert
         assertEquals("User with id 1 does not exist", exception.getMessage());
+    }
+
+    @Test
+    void shouldCreateOrderInDraftForExistingUser() {
+        // Arrange
+        when(userRepository.existsById(USER_ID)).thenReturn(true);
+
+        // Act
+        Order order = orderService.createOrder(ORDER_ID, USER_ID, PRICE);
+
+        // Assert
+        assertAll(
+                () -> assertEquals(ORDER_ID, order.id()),
+                () -> assertEquals(USER_ID, order.userId()),
+                () -> assertEquals(PRICE, order.price()),
+                () -> assertEquals(OrderStatus.DRAFT, order.status())
+        );
     }
 }
