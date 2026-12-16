@@ -27,6 +27,9 @@ public enum OrderStatus {
     }
 
     public OrderStatus changeTo(OrderStatus target) {
+        if (target != next()) {
+            throw new InvalidStatusTransitionException("Cannot change order status from " + this + " to " + target);
+        }
         return target;
     }
 }
