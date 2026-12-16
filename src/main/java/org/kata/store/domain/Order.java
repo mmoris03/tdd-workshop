@@ -2,7 +2,14 @@ package org.kata.store.domain;
 
 import java.math.BigDecimal;
 
+/**
+ * Pedido de la tienda. Empieza en DRAFT, su precio tiene que ser mayor que 0 y solo avanza al estado
+ * siguiente, según la regla de {@link OrderStatus}.
+ */
 public class Order {
+
+    private static final String PRICE_REQUIRED_MESSAGE = "Order price is required";
+    private static final String NON_POSITIVE_PRICE_MESSAGE = "Order price must be greater than 0";
 
     private final long id;
     private final long userId;
@@ -10,12 +17,7 @@ public class Order {
     private OrderStatus status = OrderStatus.DRAFT;
 
     public Order(long id, long userId, BigDecimal price) {
-        if (price == null) {
-            throw new InvalidPriceException("Order price is required");
-        }
-        if (price.compareTo(BigDecimal.ZERO) <= 0) {
-            throw new InvalidPriceException("Order price must be greater than 0");
-        }
+        validatePrice(price);
         this.id = id;
         this.userId = userId;
         this.price = price;
@@ -43,5 +45,14 @@ public class Order {
 
     public void changeStatusTo(OrderStatus newStatus) {
         status = status.changeTo(newStatus);
+    }
+
+    private static void validatePrice(BigDecimal price) {
+        if (price == null) {
+            throw new InvalidPriceException(PRICE_REQUIRED_MESSAGE);
+        }
+        if (price.signum() <= 0) {
+            throw new InvalidPriceException(NON_POSITIVE_PRICE_MESSAGE);
+        }
     }
 }
