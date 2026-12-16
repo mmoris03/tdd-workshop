@@ -139,6 +139,18 @@ class OrderServiceTest {
         assertEquals("Order with id 10 does not exist", exception.getMessage());
     }
 
+    @Test
+    void shouldChangeOrderStatusToTheNextOne() {
+        // Arrange
+        when(orderRepository.findById(ORDER_ID)).thenReturn(Optional.of(draftOrder()));
+
+        // Act
+        Order order = orderService.changeOrderStatus(ORDER_ID, OrderStatus.PROCESSED);
+
+        // Assert
+        assertEquals(OrderStatus.PROCESSED, order.status());
+    }
+
     private static Order draftOrder() {
         return new Order(ORDER_ID, USER_ID, PRICE);
     }
