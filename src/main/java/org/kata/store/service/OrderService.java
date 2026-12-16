@@ -26,6 +26,8 @@ public class OrderService {
     }
 
     public Order advanceOrder(long orderId) {
-        return null;
+        Order order = orderRepository.findById(orderId).orElseThrow();
+        order.advance();
+        return order;
     }
 }
