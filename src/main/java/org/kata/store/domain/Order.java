@@ -42,5 +42,6 @@ public class Order {
     }
 
     public void changeStatusTo(OrderStatus newStatus) {
+        status = status.changeTo(newStatus);
     }
 }
