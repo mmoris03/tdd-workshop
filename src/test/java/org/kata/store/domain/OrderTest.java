@@ -58,4 +58,16 @@ class OrderTest {
         // Assert
         assertEquals("Order price is required", exception.getMessage());
     }
+
+    @Test
+    void shouldAcceptTheSmallestPositivePrice() {
+        // Arrange
+        BigDecimal oneCent = new BigDecimal("0.01");
+
+        // Act
+        Order order = new Order(ORDER_ID, USER_ID, oneCent);
+
+        // Assert
+        assertEquals(oneCent, order.price());
+    }
 }
