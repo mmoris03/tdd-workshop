@@ -98,11 +98,11 @@ La nota máxima es 10 y para aprobar hace falta un 5.
 
 ## Antes de entregar
 
-- [ ] `mvn clean verify` termina en `BUILD SUCCESS`.
-- [ ] El historial de commits muestra las fases rojo, verde y refactor.
+- [x] `mvn clean verify` termina en `BUILD SUCCESS`.
+- [x] El historial de commits muestra las fases rojo, verde y refactor.
 - [ ] La cobertura en SonarQube es ≥ 80 % y la captura está en este README.
-- [ ] No hay ningún token ni contraseña en el repositorio.
-- [ ] Los tests siguen el patrón AAA y tienen nombres que explican el comportamiento.
+- [x] No hay ningún token ni contraseña en el repositorio.
+- [x] Los tests siguen el patrón AAA y tienen nombres que explican el comportamiento.
 
 ## Material de referencia del taller
 
@@ -120,6 +120,57 @@ Tenéis las diapositivas subidas en la raíz de este proyecto ;)
 | Enunciado y tarea evaluable | 90–92 |
 
 Tienes ejemplos resueltos de Mockito, Cucumber y Testcontainers en la rama `feat/tennis` de este repositorio.
+
+## Mi solución
+
+### Diseño
+
+| Pieza | Responsabilidad |
+|---|---|
+| `domain/OrderStatus` | Regla de transición: `next()` y `changeTo(destino)`. Solo se avanza al estado siguiente y `DELIVERED` es el estado final. |
+| `domain/Order` | Pedido: empieza en `DRAFT` y su precio (`BigDecimal`) es obligatorio y mayor que 0. `advance()` y `changeStatusTo()` delegan la regla en `OrderStatus`. `Order.restore(...)` reconstruye un pedido guardado en base de datos. |
+| `domain/User` | `record` con id, nombre y apellidos. El nombre y los apellidos son obligatorios: ni nulos ni vacíos. |
+| `service/UserService` | Alta de usuarios: no admite dos usuarios con el mismo id. |
+| `service/OrderService` | Crea pedidos solo para usuarios existentes, los avanza o cambia de estado y los guarda. |
+| `repository/UserRepository`, `OrderRepository` | Interfaces: son las dependencias que se mockean en los tests de los servicios. |
+| `repository/InMemory*Repository` | Implementación en memoria, usada en la prueba de integración y en Cucumber. |
+| `repository/jdbc/Jdbc*Repository` | Implementación con PostgreSQL (JDBC), probada con Testcontainers. |
+
+Cada regla incumplida lanza una excepción propia con un mensaje claro: `InvalidUserException`, `InvalidPriceException`, `InvalidStatusTransitionException`, `UserAlreadyExistsException`, `UserNotFoundException` y `OrderNotFoundException` (y `RepositoryException` si falla la base de datos).
+
+### Tests
+
+| Tipo | Clases | Tests |
+|---|---|---|
+| Unitarios del dominio, sin mocks | `OrderStatusTest`, `OrderTest`, `UserTest` | 42 |
+| Unitarios de los servicios, con Mockito | `UserServiceTest`, `OrderServiceTest` | 16 |
+| Cucumber (extra) | `orders.feature` + `OrderSteps` | 9 escenarios |
+| Integración con repositorios en memoria | `OrderRegistryIT` | 4 |
+| Integración con PostgreSQL en Testcontainers (extra) | `PostgresOrderRegistryIT` | 4 |
+
+- Todos siguen el patrón AAA (`// Arrange`, `// Act`, `// Assert`) y prueban un comportamiento cada uno.
+- Los casos límite usan `@ParameterizedTest`: precios 0, negativos y con decimales, nombres nulos, vacíos o en blanco, y todas las transiciones válidas e inválidas.
+- En los servicios, los repositorios son mocks: stubs (`when(...).thenReturn(...)`) para preparar datos y `verify` / `never()` solo cuando lo que se comprueba es que se guarda (o no) un pedido o un usuario.
+
+### Cómo ejecutarlo
+
+| Comando | Qué ejecuta |
+|---|---|
+| `mvn test` | Tests unitarios y escenarios de Cucumber |
+| `mvn verify` | Lo anterior y las pruebas de integración. `PostgresOrderRegistryIT` necesita Docker; si Docker no está arrancado, esos tests se omiten en lugar de fallar. |
+| `docker compose up -d` y `mvn clean verify sonar:sonar "-Dsonar.login=TU_TOKEN"` | Análisis en SonarQube. La imagen `sonarqube:lts-community` es la versión 9.9 LTS, que recibe el token con `sonar.login` (`sonar.token` existe a partir de SonarQube 10). El token se pasa por línea de comandos y no se guarda en el repositorio. |
+
+En el `pom.xml` se carga Mockito como agente de Java en Surefire, que es lo que recomienda Mockito desde el JDK 21 para evitar el aviso de agente cargado dinámicamente.
+
+### Historial TDD
+
+Los commits llevan delante la fase del ciclo (`git log --oneline --reverse`):
+
+- `red:` el test nuevo, con lo mínimo para que compile, fallando por una aserción.
+- `green:` el código mínimo para que pase.
+- `refactor:` mejora del código con todos los tests en verde.
+- `test:` tests que documentan comportamiento que ya cubría una regla implementada antes (pasaban a la primera, así que no se presentan como rojo).
+- `build:` y `docs:` configuración y documentación.
 
 ## Mi captura de SonarQube
 
