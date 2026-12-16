@@ -12,6 +12,9 @@ public class UserService {
     }
 
     public User register(long id, String name, String surname) {
+        if (userRepository.existsById(id)) {
+            throw new UserAlreadyExistsException("User with id " + id + " already exists");
+        }
         User user = new User(id, name, surname);
         userRepository.save(user);
         return user;
