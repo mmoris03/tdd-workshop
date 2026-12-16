@@ -12,7 +12,8 @@ public class UserService {
     }
 
     public User register(long id, String name, String surname) {
-        userRepository.save(new User(id, name, surname));
-        return null;
+        User user = new User(id, name, surname);
+        userRepository.save(user);
+        return user;
     }
 }
