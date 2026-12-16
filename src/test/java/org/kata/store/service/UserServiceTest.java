@@ -1,17 +1,41 @@
 package org.kata.store.service;
 
-/*
- * TODO: Tests unitarios de UserService con Mockito.
- *
- * El UserRepository es una dependencia: aquí se sustituye por un mock, nunca por la implementación real.
- *
- * Ideas de tests:
- *   - shouldSaveNewUser                      -> verify(userRepository).save(...)
- *   - shouldRejectUserWithDuplicatedId       -> stub: when(...).thenReturn(true) + assertThrows
- *   - shouldNotSaveUserWithDuplicatedId      -> verify(userRepository, never()).save(any())
- *
- * Pista: puedes crear los mocks con mock(UserRepository.class) o con
- * @ExtendWith(MockitoExtension.class) y @Mock.
- */
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.kata.store.domain.User;
+import org.kata.store.repository.UserRepository;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+
+import static org.mockito.Mockito.verify;
+
+@ExtendWith(MockitoExtension.class)
 class UserServiceTest {
+
+    private static final long USER_ID = 1L;
+    private static final String NAME = "Ana";
+    private static final String SURNAME = "García Sánchez";
+
+    @Mock
+    private UserRepository userRepository;
+
+    private UserService userService;
+
+    @BeforeEach
+    void setUp() {
+        userService = new UserService(userRepository);
+    }
+
+    @Test
+    void shouldSaveNewUser() {
+        // Arrange
+        User expectedUser = new User(USER_ID, NAME, SURNAME);
+
+        // Act
+        userService.register(USER_ID, NAME, SURNAME);
+
+        // Assert
+        verify(userRepository).save(expectedUser);
+    }
 }
