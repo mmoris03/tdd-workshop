@@ -11,7 +11,9 @@ import static io.cucumber.junit.platform.engine.Constants.PLUGIN_PUBLISH_QUIET_P
 
 /**
  * Runner de Cucumber: ejecuta los .feature de src/test/resources/features con los steps de este paquete.
+ * La clase no tiene métodos de test porque es una suite de JUnit Platform: sus tests son los escenarios.
  */
+@SuppressWarnings("java:S2187")
 @Suite
 @IncludeEngines("cucumber")
 @SelectPackages("features")
