@@ -56,7 +56,7 @@ class OrderServiceTest {
     @Test
     void shouldCreateOrderInDraftForExistingUser() {
         // Arrange
-        when(userRepository.existsById(USER_ID)).thenReturn(true);
+        givenAnExistingUser();
 
         // Act
         Order order = orderService.createOrder(ORDER_ID, USER_ID, PRICE);
@@ -73,7 +73,7 @@ class OrderServiceTest {
     @Test
     void shouldSaveTheCreatedOrder() {
         // Arrange
-        when(userRepository.existsById(USER_ID)).thenReturn(true);
+        givenAnExistingUser();
 
         // Act
         Order order = orderService.createOrder(ORDER_ID, USER_ID, PRICE);
@@ -94,7 +94,7 @@ class OrderServiceTest {
     @Test
     void shouldRejectOrderWithInvalidPriceWithoutSavingIt() {
         // Arrange
-        when(userRepository.existsById(USER_ID)).thenReturn(true);
+        givenAnExistingUser();
 
         // Act
         assertThrows(InvalidPriceException.class, () -> orderService.createOrder(ORDER_ID, USER_ID, BigDecimal.ZERO));
@@ -106,7 +106,7 @@ class OrderServiceTest {
     @Test
     void shouldAdvanceOrderToTheNextStatus() {
         // Arrange
-        when(orderRepository.findById(ORDER_ID)).thenReturn(Optional.of(draftOrder()));
+        givenADraftOrder();
 
         // Act
         Order order = orderService.advanceOrder(ORDER_ID);
@@ -118,7 +118,7 @@ class OrderServiceTest {
     @Test
     void shouldSaveTheOrderAfterAdvancingIt() {
         // Arrange
-        when(orderRepository.findById(ORDER_ID)).thenReturn(Optional.of(draftOrder()));
+        givenADraftOrder();
 
         // Act
         Order order = orderService.advanceOrder(ORDER_ID);
@@ -143,7 +143,7 @@ class OrderServiceTest {
     @Test
     void shouldChangeOrderStatusToTheNextOne() {
         // Arrange
-        when(orderRepository.findById(ORDER_ID)).thenReturn(Optional.of(draftOrder()));
+        givenADraftOrder();
 
         // Act
         Order order = orderService.changeOrderStatus(ORDER_ID, OrderStatus.PROCESSED);
@@ -155,7 +155,7 @@ class OrderServiceTest {
     @Test
     void shouldSaveTheOrderAfterChangingItsStatus() {
         // Arrange
-        when(orderRepository.findById(ORDER_ID)).thenReturn(Optional.of(draftOrder()));
+        givenADraftOrder();
 
         // Act
         Order order = orderService.changeOrderStatus(ORDER_ID, OrderStatus.PROCESSED);
@@ -167,7 +167,7 @@ class OrderServiceTest {
     @Test
     void shouldRejectInvalidStatusTransitionWithoutSavingIt() {
         // Arrange
-        when(orderRepository.findById(ORDER_ID)).thenReturn(Optional.of(draftOrder()));
+        givenADraftOrder();
 
         // Act
         assertThrows(InvalidStatusTransitionException.class,
@@ -177,7 +177,11 @@ class OrderServiceTest {
         verify(orderRepository, never()).save(any());
     }
 
-    private static Order draftOrder() {
-        return new Order(ORDER_ID, USER_ID, PRICE);
+    private void givenAnExistingUser() {
+        when(userRepository.existsById(USER_ID)).thenReturn(true);
+    }
+
+    private void givenADraftOrder() {
+        when(orderRepository.findById(ORDER_ID)).thenReturn(Optional.of(new Order(ORDER_ID, USER_ID, PRICE)));
     }
 }
