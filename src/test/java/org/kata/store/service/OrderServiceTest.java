@@ -1,21 +1,45 @@
 package org.kata.store.service;
 
-/*
- * TODO: Tests unitarios de OrderService con Mockito.
- *
- * UserRepository y OrderRepository son dependencias: se sustituyen por dobles de prueba.
- *
- * Ideas de tests:
- *   - shouldCreateOrderInDraftForExistingUser      -> stub del usuario existente + verify del save
- *   - shouldRejectOrderForUnknownUser              -> stub: existe = false + assertThrows
- *   - shouldNotSaveOrderWhenUserDoesNotExist       -> verify(orderRepository, never()).save(any())
- *   - shouldRejectOrderWithInvalidPrice
- *   - shouldAdvanceOrderToNextStatus
- *   - shouldRejectInvalidStatusTransition
- *
- * Recuerda la diferencia:
- *   - Stub: la dependencia devuelve un valor fijo y compruebas el resultado (estado).
- *   - Mock: compruebas con verify que el servicio llamó a la dependencia (comportamiento).
- */
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.kata.store.repository.OrderRepository;
+import org.kata.store.repository.UserRepository;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+
+import java.math.BigDecimal;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
+@ExtendWith(MockitoExtension.class)
 class OrderServiceTest {
+
+    private static final long ORDER_ID = 10L;
+    private static final long USER_ID = 1L;
+    private static final BigDecimal PRICE = new BigDecimal("49.99");
+
+    @Mock
+    private UserRepository userRepository;
+
+    @Mock
+    private OrderRepository orderRepository;
+
+    private OrderService orderService;
+
+    @BeforeEach
+    void setUp() {
+        orderService = new OrderService(userRepository, orderRepository);
+    }
+
+    @Test
+    void shouldRejectOrderForUnknownUser() {
+        // Act
+        UserNotFoundException exception = assertThrows(UserNotFoundException.class,
+                () -> orderService.createOrder(ORDER_ID, USER_ID, PRICE));
+
+        // Assert
+        assertEquals("User with id 1 does not exist", exception.getMessage());
+    }
 }
