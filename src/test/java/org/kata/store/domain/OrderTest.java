@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
 
+import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class OrderTest {
@@ -19,5 +20,18 @@ class OrderTest {
 
         // Assert
         assertEquals(OrderStatus.DRAFT, order.status());
+    }
+
+    @Test
+    void shouldKeepOrderIdUserIdAndPrice() {
+        // Act
+        Order order = new Order(ORDER_ID, USER_ID, PRICE);
+
+        // Assert
+        assertAll(
+                () -> assertEquals(ORDER_ID, order.id()),
+                () -> assertEquals(USER_ID, order.userId()),
+                () -> assertEquals(PRICE, order.price())
+        );
     }
 }
