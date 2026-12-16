@@ -38,6 +38,7 @@ public class OrderService {
         Order order = orderRepository.findById(orderId)
                 .orElseThrow(() -> new OrderNotFoundException("Order with id " + orderId + " does not exist"));
         order.changeStatusTo(newStatus);
+        orderRepository.save(order);
         return order;
     }
 }
