@@ -6,11 +6,9 @@ import org.kata.store.repository.OrderRepository;
 import org.kata.store.repository.RepositoryException;
 
 import java.sql.Connection;
-import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.sql.Statement;
 import java.util.Optional;
 
 public class JdbcOrderRepository implements OrderRepository {
@@ -28,24 +26,17 @@ public class JdbcOrderRepository implements OrderRepository {
             status = EXCLUDED.status""";
     private static final String FIND_BY_ID = "SELECT user_id, price, status FROM orders WHERE id = ?";
 
-    private final String url;
-    private final String user;
-    private final String password;
+    private final JdbcDatabase database;
 
     public JdbcOrderRepository(String url, String user, String password) {
-        this.url = url;
-        this.user = user;
-        this.password = password;
-        try (Connection connection = connect(); Statement statement = connection.createStatement()) {
-            statement.execute(CREATE_TABLE);
-        } catch (SQLException exception) {
-            throw new RepositoryException("Could not create the orders table", exception);
-        }
+        database = new JdbcDatabase(url, user, password);
+        database.createTable(CREATE_TABLE, "orders");
     }
 
     @Override
     public void save(Order order) {
-        try (Connection connection = connect(); PreparedStatement statement = connection.prepareStatement(UPSERT)) {
+        try (Connection connection = database.connect();
+             PreparedStatement statement = connection.prepareStatement(UPSERT)) {
             statement.setLong(1, order.id());
             statement.setLong(2, order.userId());
             statement.setBigDecimal(3, order.price());
@@ -58,7 +49,8 @@ public class JdbcOrderRepository implements OrderRepository {
 
     @Override
     public Optional<Order> findById(long id) {
-        try (Connection connection = connect(); PreparedStatement statement = connection.prepareStatement(FIND_BY_ID)) {
+        try (Connection connection = database.connect();
+             PreparedStatement statement = connection.prepareStatement(FIND_BY_ID)) {
             statement.setLong(1, id);
             try (ResultSet rows = statement.executeQuery()) {
                 if (!rows.next()) {
@@ -70,9 +62,5 @@ public class JdbcOrderRepository implements OrderRepository {
         } catch (SQLException exception) {
             throw new RepositoryException("Could not find order " + id, exception);
         }
-    }
-
-    private Connection connect() throws SQLException {
-        return DriverManager.getConnection(url, user, password);
     }
 }
