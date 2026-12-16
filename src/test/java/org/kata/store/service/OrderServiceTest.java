@@ -4,6 +4,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.kata.store.domain.InvalidPriceException;
+import org.kata.store.domain.InvalidStatusTransitionException;
 import org.kata.store.domain.Order;
 import org.kata.store.domain.OrderStatus;
 import org.kata.store.repository.OrderRepository;
@@ -161,6 +162,19 @@ class OrderServiceTest {
 
         // Assert
         verify(orderRepository).save(order);
+    }
+
+    @Test
+    void shouldRejectInvalidStatusTransitionWithoutSavingIt() {
+        // Arrange
+        when(orderRepository.findById(ORDER_ID)).thenReturn(Optional.of(draftOrder()));
+
+        // Act
+        assertThrows(InvalidStatusTransitionException.class,
+                () -> orderService.changeOrderStatus(ORDER_ID, OrderStatus.DISPATCHED));
+
+        // Assert
+        verify(orderRepository, never()).save(any());
     }
 
     private static Order draftOrder() {
