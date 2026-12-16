@@ -40,4 +40,7 @@ public class Order {
     public void advance() {
         status = status.next();
     }
+
+    public void changeStatusTo(OrderStatus newStatus) {
+    }
 }

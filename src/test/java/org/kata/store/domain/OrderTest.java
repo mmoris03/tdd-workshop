@@ -82,4 +82,16 @@ class OrderTest {
         // Assert
         assertEquals(OrderStatus.PROCESSED, order.status());
     }
+
+    @Test
+    void shouldChangeStatusToTheNextOne() {
+        // Arrange
+        Order order = new Order(ORDER_ID, USER_ID, PRICE);
+
+        // Act
+        order.changeStatusTo(OrderStatus.PROCESSED);
+
+        // Assert
+        assertEquals(OrderStatus.PROCESSED, order.status());
+    }
 }
