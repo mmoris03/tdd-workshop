@@ -27,6 +27,6 @@ public enum OrderStatus {
     }
 
     public OrderStatus changeTo(OrderStatus target) {
-        return null;
+        return target;
     }
 }
