@@ -3,6 +3,7 @@ package org.kata.store.service;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.kata.store.domain.InvalidPriceException;
 import org.kata.store.domain.Order;
 import org.kata.store.domain.OrderStatus;
 import org.kata.store.repository.OrderRepository;
@@ -15,6 +16,8 @@ import java.math.BigDecimal;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -75,5 +78,26 @@ class OrderServiceTest {
 
         // Assert
         verify(orderRepository).save(order);
+    }
+
+    @Test
+    void shouldNotSaveOrderWhenUserDoesNotExist() {
+        // Act
+        assertThrows(UserNotFoundException.class, () -> orderService.createOrder(ORDER_ID, USER_ID, PRICE));
+
+        // Assert
+        verify(orderRepository, never()).save(any());
+    }
+
+    @Test
+    void shouldRejectOrderWithInvalidPriceWithoutSavingIt() {
+        // Arrange
+        when(userRepository.existsById(USER_ID)).thenReturn(true);
+
+        // Act
+        assertThrows(InvalidPriceException.class, () -> orderService.createOrder(ORDER_ID, USER_ID, BigDecimal.ZERO));
+
+        // Assert
+        verify(orderRepository, never()).save(any());
     }
 }
