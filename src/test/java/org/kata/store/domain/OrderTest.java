@@ -94,4 +94,50 @@ class OrderTest {
         // Assert
         assertEquals(OrderStatus.PROCESSED, order.status());
     }
+
+    @Test
+    void shouldNotSkipFromDraftToDispatched() {
+        // Arrange
+        Order order = new Order(ORDER_ID, USER_ID, PRICE);
+
+        // Act
+        InvalidStatusTransitionException exception = assertThrows(InvalidStatusTransitionException.class,
+                () -> order.changeStatusTo(OrderStatus.DISPATCHED));
+
+        // Assert
+        assertEquals("Cannot change order status from DRAFT to DISPATCHED", exception.getMessage());
+    }
+
+    @Test
+    void shouldKeepCurrentStatusWhenTransitionIsRejected() {
+        // Arrange
+        Order order = new Order(ORDER_ID, USER_ID, PRICE);
+
+        // Act
+        assertThrows(InvalidStatusTransitionException.class, () -> order.changeStatusTo(OrderStatus.DELIVERED));
+
+        // Assert
+        assertEquals(OrderStatus.DRAFT, order.status());
+    }
+
+    @Test
+    void shouldNotChangeStatusWhenDelivered() {
+        // Arrange
+        Order order = deliveredOrder();
+
+        // Act
+        InvalidStatusTransitionException exception =
+                assertThrows(InvalidStatusTransitionException.class, order::advance);
+
+        // Assert
+        assertEquals("DELIVERED is the final status and cannot be changed", exception.getMessage());
+    }
+
+    private Order deliveredOrder() {
+        Order order = new Order(ORDER_ID, USER_ID, PRICE);
+        order.changeStatusTo(OrderStatus.PROCESSED);
+        order.changeStatusTo(OrderStatus.DISPATCHED);
+        order.changeStatusTo(OrderStatus.DELIVERED);
+        return order;
+    }
 }
