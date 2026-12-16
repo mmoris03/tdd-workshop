@@ -2,16 +2,21 @@ package org.kata.store.repository;
 
 import org.kata.store.domain.Order;
 
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Optional;
 
 public class InMemoryOrderRepository implements OrderRepository {
 
+    private final Map<Long, Order> orders = new HashMap<>();
+
     @Override
     public void save(Order order) {
+        orders.put(order.id(), order);
     }
 
     @Override
     public Optional<Order> findById(long id) {
-        return Optional.empty();
+        return Optional.ofNullable(orders.get(id));
     }
 }
