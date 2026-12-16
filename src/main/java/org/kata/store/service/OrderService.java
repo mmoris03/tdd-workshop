@@ -24,4 +24,8 @@ public class OrderService {
         orderRepository.save(order);
         return order;
     }
+
+    public Order advanceOrder(long orderId) {
+        return null;
+    }
 }
