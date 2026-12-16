@@ -10,6 +10,9 @@ public class Order {
     private final OrderStatus status = OrderStatus.DRAFT;
 
     public Order(long id, long userId, BigDecimal price) {
+        if (price.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new InvalidPriceException("Order price must be greater than 0");
+        }
         this.id = id;
         this.userId = userId;
         this.price = price;
