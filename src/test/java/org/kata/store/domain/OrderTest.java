@@ -1,11 +1,14 @@
 package org.kata.store.domain;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import java.math.BigDecimal;
 
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class OrderTest {
 
@@ -33,5 +36,16 @@ class OrderTest {
                 () -> assertEquals(USER_ID, order.userId()),
                 () -> assertEquals(PRICE, order.price())
         );
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"0", "0.00", "-0.01", "-1", "-100.50"})
+    void shouldRejectPriceLowerOrEqualThanZero(BigDecimal invalidPrice) {
+        // Act
+        InvalidPriceException exception =
+                assertThrows(InvalidPriceException.class, () -> new Order(ORDER_ID, USER_ID, invalidPrice));
+
+        // Assert
+        assertEquals("Order price must be greater than 0", exception.getMessage());
     }
 }
