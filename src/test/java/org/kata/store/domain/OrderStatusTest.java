@@ -46,4 +46,19 @@ class OrderStatusTest {
         // Assert
         assertEquals(target, newStatus);
     }
+
+    @ParameterizedTest
+    @CsvSource({
+            "DRAFT, DISPATCHED",
+            "DRAFT, DELIVERED",
+            "PROCESSED, DELIVERED"
+    })
+    void shouldNotSkipAStatus(OrderStatus current, OrderStatus target) {
+        // Act
+        InvalidStatusTransitionException exception =
+                assertThrows(InvalidStatusTransitionException.class, () -> current.changeTo(target));
+
+        // Assert
+        assertEquals("Cannot change order status from " + current + " to " + target, exception.getMessage());
+    }
 }
