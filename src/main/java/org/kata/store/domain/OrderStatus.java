@@ -17,5 +17,9 @@ public enum OrderStatus {
     DRAFT,
     PROCESSED,
     DISPATCHED,
-    DELIVERED
+    DELIVERED;
+
+    public OrderStatus next() {
+        return null;
+    }
 }
