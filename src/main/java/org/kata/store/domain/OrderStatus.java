@@ -20,6 +20,6 @@ public enum OrderStatus {
     DELIVERED;
 
     public OrderStatus next() {
-        return null;
+        return values()[ordinal() + 1];
     }
 }
