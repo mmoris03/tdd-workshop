@@ -126,6 +126,19 @@ class OrderServiceTest {
         verify(orderRepository).save(order);
     }
 
+    @Test
+    void shouldRejectAdvancingAnUnknownOrder() {
+        // Arrange
+        when(orderRepository.findById(ORDER_ID)).thenReturn(Optional.empty());
+
+        // Act
+        OrderNotFoundException exception =
+                assertThrows(OrderNotFoundException.class, () -> orderService.advanceOrder(ORDER_ID));
+
+        // Assert
+        assertEquals("Order with id 10 does not exist", exception.getMessage());
+    }
+
     private static Order draftOrder() {
         return new Order(ORDER_ID, USER_ID, PRICE);
     }
