@@ -14,17 +14,22 @@ public class Order {
     private final long id;
     private final long userId;
     private final BigDecimal price;
-    private OrderStatus status = OrderStatus.DRAFT;
+    private OrderStatus status;
 
     public Order(long id, long userId, BigDecimal price) {
+        this(id, userId, price, OrderStatus.DRAFT);
+    }
+
+    private Order(long id, long userId, BigDecimal price, OrderStatus status) {
         validatePrice(price);
         this.id = id;
         this.userId = userId;
         this.price = price;
+        this.status = status;
     }
 
     public static Order restore(long id, long userId, BigDecimal price, OrderStatus status) {
-        return new Order(id, userId, price);
+        return new Order(id, userId, price, status);
     }
 
     public long id() {
