@@ -7,7 +7,7 @@ public class Order {
     private final long id;
     private final long userId;
     private final BigDecimal price;
-    private final OrderStatus status = OrderStatus.DRAFT;
+    private OrderStatus status = OrderStatus.DRAFT;
 
     public Order(long id, long userId, BigDecimal price) {
         if (price == null) {
@@ -38,5 +38,6 @@ public class Order {
     }
 
     public void advance() {
+        status = status.next();
     }
 }
