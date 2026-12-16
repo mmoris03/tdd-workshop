@@ -93,7 +93,7 @@ class PostgresOrderRegistryIT {
     void shouldReportADatabaseThatCannotBeReached() {
         // Act
         RepositoryException exception = assertThrows(RepositoryException.class,
-                () -> new JdbcUserRepository("jdbc:postgresql://localhost:1/store", "user", "password"));
+                () -> new JdbcUserRepository("jdbc:postgresql://localhost:1/store", "unknown", "unknown"));
 
         // Assert
         assertEquals("Could not create the users table", exception.getMessage());
