@@ -8,6 +8,7 @@ import org.kata.store.domain.OrderStatus;
 import org.kata.store.repository.InMemoryOrderRepository;
 import org.kata.store.repository.InMemoryUserRepository;
 import org.kata.store.repository.OrderRepository;
+import org.kata.store.repository.UserRepository;
 import org.kata.store.service.OrderService;
 import org.kata.store.service.UserService;
 
@@ -25,7 +26,7 @@ public class OrderSteps {
     private static final BigDecimal DEFAULT_PRICE = new BigDecimal("50.00");
 
     private final OrderRepository orderRepository = new InMemoryOrderRepository();
-    private final InMemoryUserRepository userRepository = new InMemoryUserRepository();
+    private final UserRepository userRepository = new InMemoryUserRepository();
     private final UserService userService = new UserService(userRepository);
     private final OrderService orderService = new OrderService(userRepository, orderRepository);
 
