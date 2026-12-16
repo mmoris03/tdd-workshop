@@ -26,7 +26,8 @@ public class OrderService {
     }
 
     public Order advanceOrder(long orderId) {
-        Order order = orderRepository.findById(orderId).orElseThrow();
+        Order order = orderRepository.findById(orderId)
+                .orElseThrow(() -> new OrderNotFoundException("Order with id " + orderId + " does not exist"));
         order.advance();
         orderRepository.save(order);
         return order;
