@@ -32,4 +32,18 @@ class OrderStatusTest {
         // Assert
         assertEquals("DELIVERED is the final status and cannot be changed", exception.getMessage());
     }
+
+    @ParameterizedTest
+    @CsvSource({
+            "DRAFT, PROCESSED",
+            "PROCESSED, DISPATCHED",
+            "DISPATCHED, DELIVERED"
+    })
+    void shouldChangeToTheNextStatus(OrderStatus current, OrderStatus target) {
+        // Act
+        OrderStatus newStatus = current.changeTo(target);
+
+        // Assert
+        assertEquals(target, newStatus);
+    }
 }

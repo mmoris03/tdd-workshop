@@ -25,4 +25,8 @@ public enum OrderStatus {
         }
         return values()[ordinal() + 1];
     }
+
+    public OrderStatus changeTo(OrderStatus target) {
+        return null;
+    }
 }
