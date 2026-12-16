@@ -23,6 +23,10 @@ public class Order {
         this.price = price;
     }
 
+    public static Order restore(long id, long userId, BigDecimal price, OrderStatus status) {
+        return new Order(id, userId, price);
+    }
+
     public long id() {
         return id;
     }

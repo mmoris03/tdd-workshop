@@ -133,6 +133,20 @@ class OrderTest {
         assertEquals("DELIVERED is the final status and cannot be changed", exception.getMessage());
     }
 
+    @Test
+    void shouldRestoreAStoredOrderWithItsStatus() {
+        // Act
+        Order order = Order.restore(ORDER_ID, USER_ID, PRICE, OrderStatus.DISPATCHED);
+
+        // Assert
+        assertAll(
+                () -> assertEquals(ORDER_ID, order.id()),
+                () -> assertEquals(USER_ID, order.userId()),
+                () -> assertEquals(PRICE, order.price()),
+                () -> assertEquals(OrderStatus.DISPATCHED, order.status())
+        );
+    }
+
     private Order deliveredOrder() {
         Order order = new Order(ORDER_ID, USER_ID, PRICE);
         order.changeStatusTo(OrderStatus.PROCESSED);
