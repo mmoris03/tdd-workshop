@@ -5,19 +5,24 @@ import org.junit.jupiter.api.Test;
 import org.kata.store.domain.Order;
 import org.kata.store.domain.OrderStatus;
 import org.kata.store.repository.OrderRepository;
+import org.kata.store.repository.RepositoryException;
 import org.kata.store.repository.UserRepository;
 import org.kata.store.repository.jdbc.JdbcOrderRepository;
 import org.kata.store.repository.jdbc.JdbcUserRepository;
 import org.kata.store.service.OrderService;
+import org.kata.store.service.UserAlreadyExistsException;
 import org.kata.store.service.UserService;
 import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
 import java.math.BigDecimal;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Prueba de integración con un PostgreSQL real levantado en Docker por Testcontainers.
@@ -64,5 +69,33 @@ class PostgresOrderRegistryIT {
                 () -> assertEquals(PRICE, storedOrder.price()),
                 () -> assertEquals(OrderStatus.DELIVERED, storedOrder.status())
         );
+    }
+
+    @Test
+    void shouldNotRegisterTheSameUserTwiceInPostgres() {
+        // Arrange
+        userService.register(2L, "Luis", "Pérez");
+
+        // Act & Assert
+        assertThrows(UserAlreadyExistsException.class, () -> userService.register(2L, "Luis", "Pérez"));
+    }
+
+    @Test
+    void shouldNotFindAnOrderThatWasNeverStored() {
+        // Act
+        Optional<Order> order = orderRepository.findById(999L);
+
+        // Assert
+        assertTrue(order.isEmpty());
+    }
+
+    @Test
+    void shouldReportADatabaseThatCannotBeReached() {
+        // Act
+        RepositoryException exception = assertThrows(RepositoryException.class,
+                () -> new JdbcUserRepository("jdbc:postgresql://localhost:1/store", "user", "password"));
+
+        // Assert
+        assertEquals("Could not create the users table", exception.getMessage());
     }
 }
