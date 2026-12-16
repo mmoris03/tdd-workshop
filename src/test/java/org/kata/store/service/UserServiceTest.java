@@ -9,7 +9,9 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 class UserServiceTest {
@@ -47,5 +49,18 @@ class UserServiceTest {
 
         // Assert
         assertEquals(new User(USER_ID, NAME, SURNAME), user);
+    }
+
+    @Test
+    void shouldRejectUserWithDuplicatedId() {
+        // Arrange
+        when(userRepository.existsById(USER_ID)).thenReturn(true);
+
+        // Act
+        UserAlreadyExistsException exception = assertThrows(UserAlreadyExistsException.class,
+                () -> userService.register(USER_ID, NAME, SURNAME));
+
+        // Assert
+        assertEquals("User with id 1 already exists", exception.getMessage());
     }
 }
