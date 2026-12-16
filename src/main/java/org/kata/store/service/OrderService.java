@@ -17,6 +17,9 @@ public class OrderService {
     }
 
     public Order createOrder(long orderId, long userId, BigDecimal price) {
+        if (!userRepository.existsById(userId)) {
+            throw new UserNotFoundException("User with id " + userId + " does not exist");
+        }
         return null;
     }
 }
