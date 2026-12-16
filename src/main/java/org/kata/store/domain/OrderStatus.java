@@ -20,6 +20,9 @@ public enum OrderStatus {
     DELIVERED;
 
     public OrderStatus next() {
+        if (this == DELIVERED) {
+            throw new InvalidStatusTransitionException("DELIVERED is the final status and cannot be changed");
+        }
         return values()[ordinal() + 1];
     }
 }
