@@ -4,21 +4,27 @@ import java.math.BigDecimal;
 
 public class Order {
 
+    private final long id;
+    private final long userId;
+    private final BigDecimal price;
     private final OrderStatus status = OrderStatus.DRAFT;
 
     public Order(long id, long userId, BigDecimal price) {
+        this.id = id;
+        this.userId = userId;
+        this.price = price;
     }
 
     public long id() {
-        return 0;
+        return id;
     }
 
     public long userId() {
-        return 0;
+        return userId;
     }
 
     public BigDecimal price() {
-        return null;
+        return price;
     }
 
     public OrderStatus status() {
