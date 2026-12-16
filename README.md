@@ -100,7 +100,7 @@ La nota máxima es 10 y para aprobar hace falta un 5.
 
 - [x] `mvn clean verify` termina en `BUILD SUCCESS`.
 - [x] El historial de commits muestra las fases rojo, verde y refactor.
-- [ ] La cobertura en SonarQube es ≥ 80 % y la captura está en este README.
+- [x] La cobertura en SonarQube es ≥ 80 % y la captura está en este README.
 - [x] No hay ningún token ni contraseña en el repositorio.
 - [x] Los tests siguen el patrón AAA y tienen nombres que explican el comportamiento.
 
@@ -174,4 +174,6 @@ Los commits llevan delante la fase del ciclo (`git log --oneline --reverse`):
 
 ## Mi captura de SonarQube
 
-<!-- Sustituye esta línea por tu captura: ![Cobertura en SonarQube](docs/sonar.png) -->
+![Cobertura en SonarQube](docs/sonar.png)
+
+Análisis en SonarQube 9.9 LTS (Community Edition) en local: Quality Gate superado, **94,5 % de cobertura** (95,5 % de líneas y 88,5 % de condiciones), 0 bugs, 0 vulnerabilidades, 0 security hotspots, 0 code smells y 0 % de duplicación.
