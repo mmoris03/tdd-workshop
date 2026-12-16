@@ -8,6 +8,7 @@ import org.kata.store.repository.UserRepository;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.verify;
 
 @ExtendWith(MockitoExtension.class)
@@ -37,5 +38,14 @@ class UserServiceTest {
 
         // Assert
         verify(userRepository).save(expectedUser);
+    }
+
+    @Test
+    void shouldReturnTheRegisteredUser() {
+        // Act
+        User user = userService.register(USER_ID, NAME, SURNAME);
+
+        // Assert
+        assertEquals(new User(USER_ID, NAME, SURNAME), user);
     }
 }
