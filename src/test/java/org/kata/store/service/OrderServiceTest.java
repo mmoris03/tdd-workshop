@@ -15,6 +15,7 @@ import java.math.BigDecimal;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -62,5 +63,17 @@ class OrderServiceTest {
                 () -> assertEquals(PRICE, order.price()),
                 () -> assertEquals(OrderStatus.DRAFT, order.status())
         );
+    }
+
+    @Test
+    void shouldSaveTheCreatedOrder() {
+        // Arrange
+        when(userRepository.existsById(USER_ID)).thenReturn(true);
+
+        // Act
+        Order order = orderService.createOrder(ORDER_ID, USER_ID, PRICE);
+
+        // Assert
+        verify(orderRepository).save(order);
     }
 }
