@@ -1,13 +1,19 @@
 package org.kata.store.domain;
 
-/*
- * TODO: Usuario de la tienda.
- *
- * Datos: id, nombre y apellidos.
- *
- * Requisitos (escribe primero el test de cada uno):
- *   - El nombre y los apellidos son obligatorios: ni nulos ni vacíos.
- *   - Si no se cumple, se lanza una excepción con un mensaje claro.
- */
 public class User {
+
+    public User(long id, String name, String surname) {
+    }
+
+    public long id() {
+        return 0;
+    }
+
+    public String name() {
+        return null;
+    }
+
+    public String surname() {
+        return null;
+    }
 }
