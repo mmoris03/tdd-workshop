@@ -36,4 +36,7 @@ public class Order {
     public OrderStatus status() {
         return status;
     }
+
+    public void advance() {
+    }
 }

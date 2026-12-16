@@ -70,4 +70,16 @@ class OrderTest {
         // Assert
         assertEquals(oneCent, order.price());
     }
+
+    @Test
+    void shouldMoveFromDraftToProcessedWhenAdvanced() {
+        // Arrange
+        Order order = new Order(ORDER_ID, USER_ID, PRICE);
+
+        // Act
+        order.advance();
+
+        // Assert
+        assertEquals(OrderStatus.PROCESSED, order.status());
+    }
 }
